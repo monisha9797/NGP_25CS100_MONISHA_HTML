@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<h2 class="text-center mb-4"><i class="bi bi-door-open"></i> Room Management</h2>
+
+<div class="card shadow mb-4">
+<div class="card-header bg-success text-white">
+    <h5 class="mb-0"><i class="bi bi-plus-circle"></i> Add New Room</h5>
+</div>
+<div class="card-body">
+
+<form method="POST">
+
+<div class="row">
+
+<div class="col-md-3 mb-3">
+<label class="form-label">Room Number</label>
+<input type="text" name="room_number" class="form-control" placeholder="e.g. 101" required>
+</div>
+
+<div class="col-md-3 mb-3">
+<label class="form-label">Room Type</label>
+<select name="room_type" class="form-select" required>
+    <option value="Single">Single</option>
+    <option value="Double">Double</option>
+    <option value="Suite">Suite</option>
+    <option value="Deluxe">Deluxe</option>
+</select>
+</div>
+
+<div class="col-md-3 mb-3">
+<label class="form-label">Price (₹/night)</label>
+<input type="number" name="price" class="form-control" placeholder="e.g. 2500" required>
+</div>
+
+
+
+<div class="col-md-12">
+<button type="submit" class="btn btn-success">
+    <i class="bi bi-save"></i> Add Room
+</button>
+</div>
+
+</div>
+
+</form>
+
+</div>
+</div>
+
+<hr>
+
+<h3><i class="bi bi-list-ul"></i> All Rooms</h3>
+
+<table class="table table-bordered table-striped table-hover">
+<thead class="table-dark">
+<tr>
+    <th>Room No</th>
+    <th>Type</th>
+    <th>Price (₹)</th>
+
+    <th>Status</th>
+    <th>Action</th>
+</tr>
+</thead>
+<tbody>
+
+{% for room in rooms %}
+<tr>
+    <td>{{ room.room_number }}</td>
+    <td>{{ room.room_type }}</td>
+    <td>{{ room.price }}</td>
+
+    <td>
+        {% if room.status == 'Available' %}
+        <span class="badge bg-success">Available</span>
+        {% elif room.status == 'Occupied' %}
+        <span class="badge bg-danger">Occupied</span>
+        {% else %}
+        <span class="badge bg-warning">{{ room.status }}</span>
+        {% endif %}
+    </td>
+    <td>
+        <a href="/rooms/delete/{{ room.room_id }}" class="btn btn-danger btn-sm"
+           onclick="return confirm('Delete this room?')">
+            <i class="bi bi-trash"></i>
+        </a>
+    </td>
+</tr>
+{% endfor %}
+
+{% if not rooms %}
+<tr><td colspan="5" class="text-center text-muted">No rooms added yet.</td></tr>
+{% endif %}
+
+</tbody>
+</table>
+
+{% endblock %}

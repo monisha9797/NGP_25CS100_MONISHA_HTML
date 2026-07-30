@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<h2 class="text-center mb-4"><i class="bi bi-box-arrow-right"></i> Guest Check-Out</h2>
+
+<div class="card shadow mb-4">
+<div class="card-header bg-warning text-dark">
+    <h5 class="mb-0"><i class="bi bi-box-arrow-right"></i> Check Out a Guest</h5>
+</div>
+<div class="card-body">
+
+<form method="POST">
+
+<div class="row">
+
+<div class="col-md-8 mb-3">
+<label class="form-label">Select Guest to Check Out</label>
+<select name="booking_id" class="form-select" required>
+    <option value="">-- Select Guest --</option>
+    {% for b in checked_in %}
+    <option value="{{ b.booking_id }}">
+        Booking #{{ b.booking_id }} - {{ b.guest.guest_name }} → Room {{ b.room.room_number }}
+        (₹{{ b.room.price }}/night)
+    </option>
+    {% endfor %}
+</select>
+</div>
+
+<div class="col-md-4 mb-3 d-flex align-items-end">
+<button type="submit" class="btn btn-warning w-100">
+    <i class="bi bi-box-arrow-right"></i> Check Out
+</button>
+</div>
+
+</div>
+
+</form>
+
+{% if not checked_in %}
+<p class="text-muted text-center">No guests to check out.</p>
+{% endif %}
+
+</div>
+</div>
+
+<hr>
+
+<h3><i class="bi bi-list-check"></i> Recently Checked Out</h3>
+
+<table class="table table-bordered table-striped table-hover">
+<thead class="table-dark">
+<tr>
+    <th>Booking ID</th>
+    <th>Guest</th>
+    <th>Room</th>
+    <th>Check-in</th>
+    <th>Check-out</th>
+</tr>
+</thead>
+<tbody>
+
+{% for b in checked_out %}
+<tr>
+    <td>{{ b.booking_id }}</td>
+    <td>{{ b.guest.guest_name }}</td>
+    <td>{{ b.room.room_number }}</td>
+    <td>{{ b.check_in_date }}</td>
+    <td>{{ b.check_out_date }}</td>
+</tr>
+{% endfor %}
+
+{% if not checked_out %}
+<tr><td colspan="5" class="text-center text-muted">No check-outs recorded.</td></tr>
+{% endif %}
+
+</tbody>
+</table>
+
+{% endblock %}

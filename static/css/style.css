@@ -1,0 +1,31 @@
+body {
+    background: #f8f9fa;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+.card {
+    border-radius: 12px;
+    transition: transform 0.2s;
+}
+
+.card:hover {
+    transform: translateY(-3px);
+}
+
+.navbar-brand {
+    font-weight: bold;
+    font-size: 1.3rem;
+}
+
+.table {
+    font-size: 0.95rem;
+}
+
+.badge {
+    font-size: 0.85rem;
+}
+
+footer {
+    border-top: 1px solid #dee2e6;
+    padding-top: 15px;
+}

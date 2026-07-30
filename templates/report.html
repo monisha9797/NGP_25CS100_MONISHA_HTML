@@ -1,0 +1,125 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<h2 class="text-center mb-4"><i class="bi bi-bar-chart"></i> Reports & Analytics</h2>
+
+<!-- Summary Cards -->
+<div class="row mb-4">
+
+<div class="col-md-3 mb-3">
+<div class="card shadow text-center border-primary">
+    <div class="card-body">
+        <h5 class="text-primary">Total Guests</h5>
+        <h2>{{ total_guests }}</h2>
+    </div>
+</div>
+</div>
+
+<div class="col-md-3 mb-3">
+<div class="card shadow text-center border-info">
+    <div class="card-body">
+        <h5 class="text-info">Total Bookings</h5>
+        <h2>{{ total_bookings }}</h2>
+    </div>
+</div>
+</div>
+
+<div class="col-md-3 mb-3">
+<div class="card shadow text-center border-success">
+    <div class="card-body">
+        <h5 class="text-success">Total Revenue</h5>
+        <h2>₹{{ "%.2f"|format(total_revenue) }}</h2>
+    </div>
+</div>
+</div>
+
+<div class="col-md-3 mb-3">
+<div class="card shadow text-center border-danger">
+    <div class="card-body">
+        <h5 class="text-danger">Pending Amount</h5>
+        <h2>₹{{ "%.2f"|format(pending_amount) }}</h2>
+    </div>
+</div>
+</div>
+
+</div>
+
+<!-- Room & Booking Stats -->
+<div class="row mb-4">
+
+<div class="col-md-6">
+<div class="card shadow">
+<div class="card-header bg-dark text-white">
+    <h5 class="mb-0"><i class="bi bi-door-open"></i> Room Status</h5>
+</div>
+<div class="card-body">
+<table class="table">
+    <tr><td>Total Rooms</td><td class="fw-bold">{{ total_rooms }}</td></tr>
+    <tr><td>Available</td><td><span class="badge bg-success">{{ available_rooms }}</span></td></tr>
+    <tr><td>Occupied</td><td><span class="badge bg-danger">{{ occupied_rooms }}</span></td></tr>
+</table>
+</div>
+</div>
+</div>
+
+<div class="col-md-6">
+<div class="card shadow">
+<div class="card-header bg-dark text-white">
+    <h5 class="mb-0"><i class="bi bi-calendar-check"></i> Booking Status</h5>
+</div>
+<div class="card-body">
+<table class="table">
+    <tr><td>Active (Booked)</td><td><span class="badge bg-primary">{{ active_bookings }}</span></td></tr>
+    <tr><td>Checked In</td><td><span class="badge bg-success">{{ checked_in }}</span></td></tr>
+    <tr><td>Checked Out</td><td><span class="badge bg-secondary">{{ checked_out }}</span></td></tr>
+</table>
+</div>
+</div>
+</div>
+
+</div>
+
+<!-- Recent Bookings -->
+<h3><i class="bi bi-clock-history"></i> Recent Bookings</h3>
+
+<table class="table table-bordered table-striped table-hover">
+<thead class="table-dark">
+<tr>
+    <th>ID</th>
+    <th>Guest</th>
+    <th>Room</th>
+    <th>Check-in</th>
+    <th>Check-out</th>
+    <th>Status</th>
+</tr>
+</thead>
+<tbody>
+
+{% for b in recent_bookings %}
+<tr>
+    <td>{{ b.booking_id }}</td>
+    <td>{{ b.guest.guest_name }}</td>
+    <td>{{ b.room.room_number }}</td>
+    <td>{{ b.check_in_date }}</td>
+    <td>{{ b.check_out_date }}</td>
+    <td>
+        {% if b.status == 'Booked' %}
+        <span class="badge bg-primary">{{ b.status }}</span>
+        {% elif b.status == 'Checked In' %}
+        <span class="badge bg-success">{{ b.status }}</span>
+        {% else %}
+        <span class="badge bg-secondary">{{ b.status }}</span>
+        {% endif %}
+    </td>
+</tr>
+{% endfor %}
+
+{% if not recent_bookings %}
+<tr><td colspan="6" class="text-center text-muted">No bookings to display.</td></tr>
+{% endif %}
+
+</tbody>
+</table>
+
+{% endblock %}
