@@ -17,8 +17,8 @@
 <div class="col-md-8 mb-3">
 <label class="form-label">Select Guest to Check Out</label>
 <select name="booking_id" class="form-select" required>
-    <option value="">-- Select Guest --</option>
-    {% for b in checked_in %}
+    <option value="">-- Select Booking --</option>
+    {% for b in bookings %}
     <option value="{{ b.booking_id }}">
         Booking #{{ b.booking_id }} - {{ b.guest.guest_name }} → Room {{ b.room.room_number }}
         (₹{{ b.room.price }}/night)
@@ -37,8 +37,8 @@
 
 </form>
 
-{% if not checked_in %}
-<p class="text-muted text-center">No guests to check out.</p>
+{% if not bookings %}
+<p class="text-muted text-center">No bookings to check out.</p>
 {% endif %}
 
 </div>
@@ -46,7 +46,7 @@
 
 <hr>
 
-<h3><i class="bi bi-list-check"></i> Recently Checked Out</h3>
+<h3><i class="bi bi-list-check"></i> All Bookings</h3>
 
 <table class="table table-bordered table-striped table-hover">
 <thead class="table-dark">
@@ -60,18 +60,18 @@
 </thead>
 <tbody>
 
-{% for b in checked_out %}
+{% for b in bookings %}
 <tr>
     <td>{{ b.booking_id }}</td>
     <td>{{ b.guest.guest_name }}</td>
     <td>{{ b.room.room_number }}</td>
-    <td>{{ b.check_in_date }}</td>
-    <td>{{ b.check_out_date }}</td>
+    <td>{{ b.check_in }}</td>
+    <td>{{ b.check_out }}</td>
 </tr>
 {% endfor %}
 
-{% if not checked_out %}
-<tr><td colspan="5" class="text-center text-muted">No check-outs recorded.</td></tr>
+{% if not bookings %}
+<tr><td colspan="5" class="text-center text-muted">No bookings recorded.</td></tr>
 {% endif %}
 
 </tbody>

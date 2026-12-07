@@ -1,4 +1,6 @@
-from flask import Flask, render_template, request, redirect, url_for, flash
+from flask import Flask, render_template, request, redirect, url_for, flash, session
+from functools import wraps
+import os
 from flask_sqlalchemy import SQLAlchemy
 from config import Config
 from datetime import datetime, date
@@ -8,6 +10,15 @@ app.config.from_object(Config)
 
 db = SQLAlchemy(app)
 
+
+def login_required(view):
+    @wraps(view)
+    def wrapped(*args, **kwargs):
+        if not session.get("logged_in"):
+            flash("Please log in to continue.", "danger")
+            return redirect(url_for("login"))
+        return view(*args, **kwargs)
+    return wrapped
 
 # ========================
 # DATABASE MODELS
@@ -65,6 +76,10 @@ class Housekeeping(db.Model):
     room = db.relationship("Room", backref="tasks")
 
 
+with app.app_context():
+    db.create_all()
+
+
 # ========================
 # ROUTES
 # ========================
@@ -80,17 +95,27 @@ def login_post():
     username = request.form.get("username", "").strip()
     password = request.form.get("password", "").strip()
 
-    print(f"Login attempt: username='{username}', password='{password}'")
+    expected_username = os.getenv("ADMIN_USERNAME", "admin")
+    expected_password = os.getenv("ADMIN_PASSWORD", "admin")
 
-    if username == "admin" and password == "admin":
+    if username == expected_username and password == expected_password:
+        session["logged_in"] = True
+        session["username"] = username
         return redirect(url_for("home"))
     else:
         flash("Invalid username or password!", "danger")
         return redirect(url_for("login"))
 
 
+@app.route("/logout")
+def logout():
+    session.clear()
+    return redirect(url_for("login"))
+
+
 # --- HOME ---
 @app.route("/home")
+@login_required
 def home():
     total_guests = Guest.query.count()
     total_rooms = Room.query.count()
@@ -110,6 +135,7 @@ def home():
 
 # --- GUESTS ---
 @app.route("/guests", methods=["GET", "POST"])
+@login_required
 def guests():
     if request.method == "POST":
         new_guest = Guest(
@@ -129,6 +155,7 @@ def guests():
 
 
 @app.route("/guests/delete/<int:guest_id>")
+@login_required
 def delete_guest(guest_id):
     guest = Guest.query.get_or_404(guest_id)
     db.session.delete(guest)
@@ -139,6 +166,7 @@ def delete_guest(guest_id):
 
 # --- ROOMS ---
 @app.route("/rooms", methods=["GET", "POST"])
+@login_required
 def rooms():
     if request.method == "POST":
         new_room = Room(
@@ -147,9 +175,13 @@ def rooms():
             price=float(request.form["price"]),
             status=request.form.get("status", "Available")
         )
-        db.session.add(new_room)
-        db.session.commit()
-        flash("Room added successfully!", "success")
+        try:
+            db.session.add(new_room)
+            db.session.commit()
+            flash("Room added successfully!", "success")
+        except Exception:
+            db.session.rollback()
+            flash("Room number already exists! Use a different number.", "danger")
         return redirect(url_for("rooms"))
 
     all_rooms = Room.query.order_by(Room.room_number).all()
@@ -157,6 +189,7 @@ def rooms():
 
 
 @app.route("/rooms/delete/<int:room_id>")
+@login_required
 def delete_room(room_id):
     room = Room.query.get_or_404(room_id)
     db.session.delete(room)
@@ -167,6 +200,7 @@ def delete_room(room_id):
 
 # --- BOOKING ---
 @app.route("/booking", methods=["GET", "POST"])
+@login_required
 def booking():
     if request.method == "POST":
         guest_id = int(request.form["guest_id"])
@@ -202,6 +236,7 @@ def booking():
 
 # --- CHECK IN ---
 @app.route("/checkin", methods=["GET", "POST"])
+@login_required
 def checkin():
     if request.method == "POST":
         booking_id = int(request.form["booking_id"])
@@ -219,6 +254,7 @@ def checkin():
 
 # --- CHECK OUT ---
 @app.route("/checkout", methods=["GET", "POST"])
+@login_required
 def checkout():
     if request.method == "POST":
         booking_id = int(request.form["booking_id"])
@@ -249,6 +285,7 @@ def checkout():
 
 # --- BILLING ---
 @app.route("/billing", methods=["GET", "POST"])
+@login_required
 def billing():
     if request.method == "POST":
         bill_id = int(request.form["bill_id"])
@@ -266,6 +303,7 @@ def billing():
 
 # --- HOUSEKEEPING ---
 @app.route("/housekeeping", methods=["GET", "POST"])
+@login_required
 def housekeeping():
     if request.method == "POST":
         room_id = int(request.form["room_id"])
@@ -288,6 +326,7 @@ def housekeeping():
 
 
 @app.route("/housekeeping/complete/<int:house_id>")
+@login_required
 def complete_task(house_id):
     task = Housekeeping.query.get_or_404(house_id)
     task.cleaning_status = "Completed"
@@ -298,6 +337,7 @@ def complete_task(house_id):
 
 # --- REPORTS ---
 @app.route("/reports")
+@login_required
 def reports():
     total_guests = Guest.query.count()
     total_rooms = Room.query.count()
@@ -328,4 +368,4 @@ def reports():
 # RUN
 # ========================
 if __name__ == "__main__":
-    app.run(debug=True)
+    app.run(debug=os.getenv("FLASK_DEBUG", "0") == "1")

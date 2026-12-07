@@ -14,7 +14,7 @@
 
 <div class="row">
 
-<div class="col-md-4 mb-3">
+<div class="col-md-5 mb-3">
 <label class="form-label">Select Room</label>
 <select name="room_id" class="form-select" required>
     <option value="">-- Choose Room --</option>
@@ -24,10 +24,9 @@
 </select>
 </div>
 
-<div class="col-md-5 mb-3">
-<label class="form-label">Task Description</label>
-<input type="text" name="task_description" class="form-control" value="General Cleaning"
-       placeholder="e.g. Deep Cleaning, Linen Change">
+<div class="col-md-4 mb-3">
+<label class="form-label">Cleaning Date</label>
+<input type="date" name="cleaning_date" class="form-control" required>
 </div>
 
 <div class="col-md-3 mb-3 d-flex align-items-end">
@@ -50,9 +49,9 @@
 <table class="table table-bordered table-striped table-hover">
 <thead class="table-dark">
 <tr>
-    <th>Task ID</th>
+    <th>ID</th>
     <th>Room</th>
-    <th>Task</th>
+    <th>Cleaning Date</th>
     <th>Status</th>
     <th>Action</th>
 </tr>
@@ -61,19 +60,19 @@
 
 {% for task in tasks %}
 <tr>
-    <td>{{ task.task_id }}</td>
+    <td>{{ task.house_id }}</td>
     <td>Room {{ task.room.room_number }}</td>
-    <td>{{ task.task_description }}</td>
+    <td>{{ task.cleaning_date }}</td>
     <td>
-        {% if task.status == 'Pending' %}
+        {% if task.cleaning_status == 'Pending' %}
         <span class="badge bg-warning text-dark">Pending</span>
         {% else %}
         <span class="badge bg-success">Completed</span>
         {% endif %}
     </td>
     <td>
-        {% if task.status == 'Pending' %}
-        <a href="/housekeeping/complete/{{ task.task_id }}" class="btn btn-success btn-sm">
+        {% if task.cleaning_status == 'Pending' %}
+        <a href="/housekeeping/complete/{{ task.house_id }}" class="btn btn-success btn-sm">
             <i class="bi bi-check-lg"></i> Complete
         </a>
         {% else %}
